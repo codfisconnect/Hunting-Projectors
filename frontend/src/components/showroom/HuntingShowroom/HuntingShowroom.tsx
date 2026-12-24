@@ -165,7 +165,7 @@ export const HuntingShowroom: React.FC<HuntingShowroomProps> = ({ onOpenEnquiry 
           {/* Focal Point: The Hunting Projector in Foreground */}
           <div className="room-projector-foreground">
             <div className="room-projector-glow" />
-            <img 
+            <img loading="lazy" decoding="async" 
               src={current.recommendedImage} 
               alt={current.recommendedModel} 
               className="room-projector-focal-img"

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { orderService } from '../../services/orderService';
+import { paymentClient } from '../../services/paymentService';
 import { Order } from '../../types/order';
 import './Orders.css';
 
@@ -38,6 +39,37 @@ export const OrdersPage: React.FC = () => {
         .finally(() => setIsLoading(false));
     }
   }, [isAuthenticated, isAuthLoading, navigate]);
+
+  const handlePayNow = async (order: Order) => {
+    try {
+      const rzpData = await paymentClient.createPaymentOrder(order.id);
+      const Razorpay = (window as any).Razorpay;
+      if (typeof Razorpay !== 'function') {
+        alert('Payment could not be opened. Please check your connection and try again, or contact support.');
+        return;
+      }
+      const rzp = new Razorpay({
+        key: rzpData.keyId, amount: rzpData.amount, currency: rzpData.currency,
+        name: 'Hunting Projector', description: `Order #${order.orderNumber}`,
+        order_id: rzpData.razorpayOrderId,
+        prefill: { name: rzpData.customer.name, email: rzpData.customer.email, contact: rzpData.customer.phone },
+        theme: { color: '#12151D' },
+        handler: async (response: any) => {
+          try {
+            await paymentClient.verifyPayment({
+              orderId: order.id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+            setOrders(prev => prev.map(o => o.id === order.id ? { ...o, paymentStatus: 'PAID', orderStatus: 'CONFIRMED' } : o));
+            setActionMessage(`Payment successful for order #${order.orderNumber}.`);
+          } catch (err: any) { alert(err.message || 'Payment verification failed. Please contact support.'); }
+        },
+      });
+      rzp.open();
+    } catch (err: any) { alert(err.message || 'Could not start payment.'); }
+  };
 
   const handleCancelOrder = async (orderId: string, orderNumber: string) => {
     if (!window.confirm(`Are you sure you want to cancel order #${orderNumber}? Inventory will be released back to the catalog.`)) {
@@ -98,7 +130,7 @@ export const OrdersPage: React.FC = () => {
         ) : (
           <div className="orders-list">
             {orders.map(order => {
-              const isCancellable = order.orderStatus === 'PENDING' || order.orderStatus === 'CONFIRMED';
+              const isCancellable = (order.orderStatus === 'PENDING' || order.orderStatus === 'CONFIRMED') && order.paymentStatus !== 'PAID';
               const isPaymentPending = order.paymentStatus === 'PENDING';
               const formattedDate = new Date(order.createdAt).toLocaleDateString('en-IN', {
                 year: 'numeric',
@@ -147,7 +179,7 @@ export const OrdersPage: React.FC = () => {
                         const heroImg = item.product?.images?.[0]?.url || '/assets/products/hunting-h900-hero.svg';
                         return (
                           <div key={item.id} className="order-item-tile">
-                            <img src={heroImg} alt={item.productName || 'Projector'} className="order-item-img" />
+                            <img loading="lazy" decoding="async" src={heroImg} alt={item.productName || 'Projector'} className="order-item-img" />
                             <div className="order-item-details">
                               <div className="order-item-name">{item.productName || item.product?.name}</div>
                               <div className="order-item-sub">
@@ -176,6 +208,11 @@ export const OrdersPage: React.FC = () => {
                     </span>
 
                     <div style={{ display: 'flex', gap: '10px' }}>
+                      {isPaymentPending && order.orderStatus !== 'CANCELLED' && (
+                        <button type="button" className="btn-order-action" onClick={() => handlePayNow(order)}>
+                          Pay Now
+                        </button>
+                      )}
                       {isCancellable && (
                         <button
                           type="button"

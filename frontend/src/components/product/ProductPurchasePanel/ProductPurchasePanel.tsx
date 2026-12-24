@@ -53,7 +53,7 @@ export const ProductPurchasePanel: React.FC<ProductPurchasePanelProps> = ({
       {/* Pricing & Stock Status */}
       <div className="purchase-pricing-box">
         <div className="price-details">
-          <span className="demo-price-label">DIRECT BRAND DEMO PRICING</span>
+          <span className="demo-price-label">DIRECT BRAND PRICING</span>
           <div className="price-figure-row">
             <span className="purchase-current-price">
               ₹{product.price.toLocaleString('en-IN')}

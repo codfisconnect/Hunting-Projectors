@@ -582,7 +582,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({ product, onSave, onCan
                         >
                           {/* Image preview */}
                           <div style={{ width: '100%', height: '115px', background: '#0A0C10', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={img.url}
                               alt={img.altText || `View ${idx + 1}`}
                               style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }}

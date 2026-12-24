@@ -228,9 +228,10 @@ export const CheckoutPage: React.FC = () => {
       // Check if Razorpay Checkout SDK is available in window
       const Razorpay = (window as any).Razorpay;
       if (typeof Razorpay !== 'function') {
-        // Fallback if script blocked: Keep order reserved and let user view in orders
-        setCompletedOrder(order);
-        await clearCart();
+        // Script blocked: order is reserved but NOT paid. Say so plainly.
+        setIsProcessingPayment(false);
+        setIsSubmitting(false);
+        setError(`Payment could not be opened. Your order #${order.orderNumber} is reserved but not paid yet. Please complete payment from My Orders.`);
         return;
       }
 
@@ -255,7 +256,7 @@ export const CheckoutPage: React.FC = () => {
           ondismiss: () => {
             setIsProcessingPayment(false);
             setIsSubmitting(false);
-            setError(`Payment was cancelled or closed. Your order #${order.orderNumber} is reserved in your account. You can complete payment at any time.`);
+            setError(`Payment was cancelled or closed. Your order #${order.orderNumber} is reserved in your account. You can complete payment from My Orders (Pay Now).`);
           },
         },
         handler: async (response: any) => {
@@ -728,7 +729,7 @@ export const CheckoutPage: React.FC = () => {
               <div className="summary-items-list">
                 {cart.map(item => (
                   <div key={item.product.id} className="summary-item-row">
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       src={item.product.images.hero} 
                       alt={item.product.name} 
                       className="summary-item-img" 

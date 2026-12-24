@@ -46,7 +46,7 @@ export const Footer: React.FC = () => {
           {/* Column 1: Brand & Contact Info */}
           <div className="footer-col brand-col">
             <div className="footer-brand">
-              <img
+              <img loading="lazy" decoding="async"
                 src="/assets/hunting-projectors-logo-footer.png"
                 alt="Hunting Projector Logo"
                 className="footer-brand-logo"

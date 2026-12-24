@@ -159,7 +159,7 @@ export const ProductReveal: React.FC = () => {
             <div className="reveal-image-stage">
               <div className="reveal-lens-ambient" />
               
-              <img 
+              <img loading="lazy" decoding="async" 
                 key={current.image}
                 src={current.image} 
                 alt={`Hunting Projector ${current.title}`} 
