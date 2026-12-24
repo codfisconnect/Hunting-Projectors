@@ -9,7 +9,8 @@
     "dev": "tsx watch src/server.ts",
     "prisma:generate": "prisma generate",
     "seed": "tsx prisma/seed.ts",
-    "seed:admin": "tsx src/scripts/createAdmin.ts"
+    "seed:admin": "tsx src/scripts/createAdmin.ts",
+    "test": "tsx --test tests/*.test.ts tests/*.test.mts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

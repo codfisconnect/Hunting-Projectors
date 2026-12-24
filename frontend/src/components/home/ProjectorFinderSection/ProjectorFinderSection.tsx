@@ -283,7 +283,7 @@ export const ProjectorFinderSection: React.FC<ProjectorFinderSectionProps> = ({
                   {/* Product Showcase */}
                   <div className="result-visual-stage">
                   <div className="result-ambient-disc" />
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src={primaryMatch.images.hero} 
                     alt={primaryMatch.name} 
                     className="result-projector-img"

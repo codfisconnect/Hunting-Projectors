@@ -45,7 +45,7 @@ export const ProductGalleryViewer: React.FC<ProductGalleryViewerProps> = ({ prod
         {activeTab === 'gallery' && (
           <div className="gallery-static-view">
             <div className="gallery-large-display">
-              <img src={selectedGalleryImg} alt={product.name} className="gallery-active-img" />
+              <img loading="lazy" decoding="async" src={selectedGalleryImg} alt={product.name} className="gallery-active-img" />
             </div>
 
             {/* Thumbnail Strip */}
@@ -57,7 +57,7 @@ export const ProductGalleryViewer: React.FC<ProductGalleryViewerProps> = ({ prod
                   className={`gallery-thumb-btn ${selectedGalleryImg === img ? 'active-thumb' : ''}`}
                   onClick={() => setSelectedGalleryImg(img)}
                 >
-                  <img src={img} alt={`${product.name} angle ${idx + 1}`} />
+                  <img loading="lazy" decoding="async" src={img} alt={`${product.name} angle ${idx + 1}`} />
                 </button>
               ))}
             </div>
@@ -66,7 +66,7 @@ export const ProductGalleryViewer: React.FC<ProductGalleryViewerProps> = ({ prod
 
         {activeTab === 'ambient' && (
           <div className="gallery-ambient-view">
-            <img 
+            <img loading="lazy" decoding="async" 
               src={product.images.ambient || product.images.hero} 
               alt={`${product.name} in Room Environment`} 
               className="gallery-ambient-img"

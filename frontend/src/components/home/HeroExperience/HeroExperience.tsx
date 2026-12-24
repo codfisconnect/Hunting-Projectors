@@ -11,7 +11,6 @@ interface HeroExperienceProps {
 }
 
 export const HeroExperience: React.FC<HeroExperienceProps> = ({ onOpenEnquiry }) => {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [flagship, setFlagship] = useState<Product | null>(null);
   const [headline, setHeadline] = useState<string>('SEE BEYOND.');
   const [subheadline, setSubheadline] = useState<string>(
@@ -60,19 +59,6 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ onOpenEnquiry })
     };
   }, []);
 
-  // Track mouse for ambient subtle glow
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!heroRef.current) return;
-      const rect = heroRef.current.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      setMousePos({ x, y });
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
   const scrollToNext = () => {
     const nextEl = document.getElementById('featured-products-section');
     if (nextEl) {
@@ -85,11 +71,10 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ onOpenEnquiry })
       {/* Full-bleed responsive background image */}
       <div className="hero-background">
         <picture>
-          {/* Mobile-specific portrait hero: exact supplied cinematic projector home theater setup */}
-          <source media="(max-width: 768px)" srcSet="/images/mobile-hero-projector.webp" type="image/webp" />
-          <source media="(max-width: 768px)" srcSet="/images/mobile-hero-projector.png" type="image/png" />
-          {/* Desktop high-res cinematic hero */}
-          <source srcSet="/assets/hero/hunting-luxury-home-cinema-hero-2400.webp" type="image/webp" />
+          {/* Portrait JPEG for phones/portrait tablets; landscape JPEG otherwise.
+              Plain JPEG only: no webp (desktop .webp files held JPEG data and
+              some in-app browsers rendered the hero as a dark oval). */}
+          <source media="(max-width: 1024px) and (orientation: portrait)" srcSet="/images/mobile-hero-projector.jpg" type="image/jpeg" />
           <img
             src="/assets/hero/hunting-luxury-home-cinema-hero-2400.jpg"
             alt="Hunting Projectors cinematic 4K home theater setup"
@@ -100,17 +85,7 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ onOpenEnquiry })
             draggable={false}
           />
         </picture>
-        <div className="hero-gradient" />
       </div>
-
-      {/* Volumetric lighting effects */}
-      <div className="hero-light-cone" />
-      <div
-        className="hero-ambient-glow"
-        style={{
-          transform: `translate(${mousePos.x * 20}px, ${mousePos.y * 15}px)`,
-        }}
-      />
 
       {/* Hero Content Overlay positioned cleanly in the upper-left */}
       <div className="hero-container">

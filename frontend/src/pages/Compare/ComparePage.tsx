@@ -147,7 +147,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onOpenEnquiry }) => {
                 </div>
 
                 <div className="matrix-img-wrap">
-                  <img src={p.images.hero} alt={p.name} />
+                  <img loading="lazy" decoding="async" src={p.images.hero} alt={p.name} />
                 </div>
 
                 <h3 className="matrix-product-name">{p.name}</h3>

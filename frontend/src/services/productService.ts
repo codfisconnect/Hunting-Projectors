@@ -45,6 +45,7 @@ export function normalizeProduct(raw: any): Product {
       .replace(/\(Development Fixture\)/gi, '')
       .replace(/\(Demo\)/gi, '')
       .replace(/\(Demo Metric\)/gi, '')
+      .replace(/\s*\(corrected from[^)]*\)/gi, '')
       .trim();
   };
 
@@ -77,7 +78,7 @@ export function normalizeProduct(raw: any): Product {
     throwRatio: specs.throwRatio || 'Not specified',
     operatingSystem: specs.operatingSystem,
     audio: specs.audio || 'Integrated Audio',
-    connectivity: Array.isArray(specs.connectivity) ? specs.connectivity : [],
+    connectivity: Array.isArray(specs.connectivity) ? cleanList(specs.connectivity) : [],
     dimensions: specs.dimensions,
     weight: specs.weight,
     powerConsumption: specs.powerConsumption,

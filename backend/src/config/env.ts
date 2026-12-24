@@ -48,6 +48,13 @@ function validateProductionEnv() {
     errors.push('CLOUDINARY_API_SECRET is required in production.');
   }
 
+  // Razorpay: production must fail closed rather than accept payments
+  // with missing/placeholder keys.
+  for (const name of ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']) {
+    const v = process.env[name] || '';
+    if (!v || /placeholder|your[_-]/i.test(v)) errors.push(`${name} is required in production (real Razorpay value, not a placeholder).`);
+  }
+
   if (errors.length > 0) {
     throw new Error(`Production Configuration Validation Failed:\n- ${errors.join('\n- ')}`);
   }

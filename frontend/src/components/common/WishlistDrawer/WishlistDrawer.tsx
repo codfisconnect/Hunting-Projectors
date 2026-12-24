@@ -69,7 +69,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = () => {
               {wishlist.map(product => (
                 <div key={product.id} className="wishlist-item-card">
                   <div className="wishlist-item-img">
-                    <img src={product.images.hero} alt={product.name} />
+                    <img loading="lazy" decoding="async" src={product.images.hero} alt={product.name} />
                   </div>
                   <div className="wishlist-item-details">
                     <span className="wishlist-item-cat">{product.categoryLabel}</span>

@@ -146,7 +146,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                     onClick={() => handleSelectProduct(p.slug)}
                   >
                     <div className="starter-model-img">
-                      <img src={p.images.hero} alt={p.name} />
+                      <img loading="lazy" decoding="async" src={p.images.hero} alt={p.name} />
                     </div>
                     <div>
                       <span className="starter-cat">{p.categoryLabel}</span>
@@ -184,7 +184,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   onClick={() => handleSelectProduct(item.slug)}
                 >
                   <div className="search-result-thumb">
-                    <img src={item.images.hero} alt={item.name} />
+                    <img loading="lazy" decoding="async" src={item.images.hero} alt={item.name} />
                   </div>
                   <div className="search-result-info">
                     <div className="result-header">

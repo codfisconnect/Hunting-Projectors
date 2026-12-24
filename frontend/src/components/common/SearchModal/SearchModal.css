@@ -165,7 +165,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #08090C;
+  background-color: #EDEEF0;
   border-radius: var(--radius-sm);
   padding: 6px;
 }
@@ -249,7 +249,7 @@
 .search-result-thumb {
   width: 72px;
   height: 72px;
-  background-color: #08090C;
+  background-color: #EDEEF0;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;

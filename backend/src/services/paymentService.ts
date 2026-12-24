@@ -26,13 +26,24 @@ export interface VerificationResult {
   message?: string;
 }
 
+
+const PLACEHOLDER = /placeholder|your[_-]/i;
+export function isRazorpayConfigured(): boolean {
+  const { keyId, keySecret } = config.razorpay;
+  return Boolean(keyId && keySecret && !PLACEHOLDER.test(keyId) && !PLACEHOLDER.test(keySecret));
+}
+function assertRazorpayConfigured() {
+  if (!isRazorpayConfigured()) throw new Error('Online payment is not configured yet. Please contact the store to complete your order.');
+}
+
 export class PaymentService {
   private razorpayClient: any = null;
 
   private getRazorpay(): any {
     if (!this.razorpayClient) {
-      const keyId = config.razorpay.keyId || process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder';
-      const keySecret = config.razorpay.keySecret || process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret';
+      assertRazorpayConfigured();
+      const keyId = config.razorpay.keyId;
+      const keySecret = config.razorpay.keySecret;
       this.razorpayClient = new (Razorpay as any)({
         key_id: keyId,
         key_secret: keySecret
@@ -74,10 +85,8 @@ export class PaymentService {
 
     let rzpOrderId: string;
 
-    // Check if live credentials exist; otherwise provide deterministic mock/test order ID
-    const hasLiveCreds = config.razorpay.keyId && !config.razorpay.keyId.includes('placeholder');
-
-    if (hasLiveCreds) {
+    assertRazorpayConfigured();
+    {
       const rzp = this.getRazorpay();
       const rzpOrder = await rzp.orders.create({
         amount: amountInPaise,
@@ -90,9 +99,6 @@ export class PaymentService {
         }
       });
       rzpOrderId = rzpOrder.id;
-    } else {
-      // Deterministic fallback for automated tests / pending live keys
-      rzpOrderId = `order_${crypto.randomBytes(8).toString('hex')}`;
     }
 
     // Record PaymentAttempt in database for resilience and multi-attempt tracking
@@ -112,7 +118,7 @@ export class PaymentService {
       razorpayOrderId: rzpOrderId,
       amount: amountInPaise,
       currency,
-      keyId: config.razorpay.keyId || 'rzp_test_placeholder',
+      keyId: config.razorpay.keyId,
       customer: {
         name: order.customerName,
         email: order.customerEmail,
@@ -160,17 +166,28 @@ export class PaymentService {
       };
     }
 
+    // Replay guard: gateway order must belong to this order, and the
+    // payment id must not already be consumed by a different order.
+    const boundAttempt = await (prisma as any).paymentAttempt.findFirst({
+      where: { orderId: order.id, razorpayOrderId }
+    });
+    if (!boundAttempt) throw new Error('Payment does not belong to this order.');
+    const consumed = await (prisma as any).paymentAttempt.findFirst({
+      where: { razorpayPaymentId, NOT: { orderId: order.id } }
+    });
+    if (consumed) throw new Error('This payment has already been used for another order.');
+
     // Verify HMAC SHA256 Signature
-    const keySecret = config.razorpay.keySecret || process.env.RAZORPAY_KEY_SECRET || 'placeholder_secret';
+    assertRazorpayConfigured();
+    const keySecret = config.razorpay.keySecret;
     const generatedSignature = crypto
       .createHmac('sha256', keySecret)
       .update(`${razorpayOrderId}|${razorpayPaymentId}`)
       .digest('hex');
 
-    const isSignatureValid = crypto.timingSafeEqual(
-      Buffer.from(generatedSignature),
-      Buffer.from(razorpaySignature)
-    );
+    const sigBuf = Buffer.from(razorpaySignature || '');
+    const genBuf = Buffer.from(generatedSignature);
+    const isSignatureValid = sigBuf.length === genBuf.length && crypto.timingSafeEqual(genBuf, sigBuf);
 
     if (!isSignatureValid) {
       // Record failed payment attempt
@@ -189,13 +206,15 @@ export class PaymentService {
     }
 
     // Secondary Security Check: If live Razorpay API keys are configured, query gateway directly to verify payment is strictly 'captured'
-    const hasLiveCreds = config.razorpay.keyId && !config.razorpay.keyId.includes('placeholder');
     let paymentDetails: any = null;
 
-    if (hasLiveCreds) {
+    {
       try {
         const rzp = this.getRazorpay();
         paymentDetails = await rzp.payments.fetch(razorpayPaymentId);
+        if (paymentDetails.order_id !== razorpayOrderId) {
+          throw new Error('Gateway payment does not belong to this order.');
+        }
 
         // Security Invariant: Payment must be strictly 'captured'
         if (paymentDetails.status !== 'captured') {
@@ -341,14 +360,17 @@ export class PaymentService {
    * Verifies signature against raw webhook body.
    */
   async handleWebhook(rawBody: string, signature: string) {
-    const webhookSecret = config.razorpay.webhookSecret || process.env.RAZORPAY_WEBHOOK_SECRET || 'placeholder_webhook_secret';
+    const webhookSecret = config.razorpay.webhookSecret;
+    if (!webhookSecret || PLACEHOLDER.test(webhookSecret)) throw new Error('Payment webhook is not configured.');
 
     const expectedSignature = crypto
       .createHmac('sha256', webhookSecret)
       .update(rawBody)
       .digest('hex');
 
-    if (expectedSignature !== signature) {
+    const expBuf = Buffer.from(expectedSignature);
+    const sigBuf = Buffer.from(signature || '');
+    if (expBuf.length !== sigBuf.length || !crypto.timingSafeEqual(expBuf, sigBuf)) {
       throw new Error('Invalid webhook signature');
     }
 
@@ -381,6 +403,17 @@ export class PaymentService {
       // Check if already paid (idempotency guard)
       if (attempt.order.paymentStatus === 'PAID') {
         return { status: 'already_processed', orderNumber: attempt.order.orderNumber };
+      }
+
+      if (rzpPaymentId) {
+        const consumed = await (prisma as any).paymentAttempt.findFirst({
+          where: { razorpayPaymentId: rzpPaymentId, NOT: { orderId: attempt.orderId } }
+        });
+        if (consumed) return { status: 'replay_rejected', orderNumber: attempt.order.orderNumber };
+      }
+      if (paymentEntity.amount != null && Number(paymentEntity.amount) !== Math.round(Number(attempt.amount) * 100)) {
+        console.warn('[Razorpay Webhook] Amount mismatch; not marking PAID');
+        return { status: 'amount_mismatch', orderNumber: attempt.order.orderNumber };
       }
 
       // Handle late payment after order cancellation:

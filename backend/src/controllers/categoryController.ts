@@ -5,7 +5,7 @@ import { validateCategoryInput } from '../utils/validation.js';
 
 export async function getCategories(req: Request, res: Response, next: NextFunction) {
   try {
-    const includeInactive = req.query.includeInactive === 'true';
+    const includeInactive = req.query.includeInactive === 'true' && req.user?.role === 'ADMIN';
     const categories = await categoryService.getAllCategories(includeInactive);
     return sendSuccess(res, categories, 'Categories fetched successfully');
   } catch (error) {

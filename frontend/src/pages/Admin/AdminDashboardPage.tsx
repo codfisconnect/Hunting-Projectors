@@ -524,7 +524,7 @@ export const AdminDashboardPage: React.FC = () => {
       {/* SIDEBAR NAVIGATION */}
       <aside className="admin-sidebar">
         <div className="admin-sidebar-branding">
-          <img
+          <img loading="lazy" decoding="async"
             src="/assets/hunting-projectors-logo-nav.png"
             alt="Hunting Projector Logo"
             className="admin-sidebar-logo"
@@ -1140,7 +1140,7 @@ export const AdminDashboardPage: React.FC = () => {
                       filteredProducts.map(p => (
                         <tr key={p.id}>
                           <td>
-                            <img src={p.images.hero} alt={p.name} className="product-thumb-table" />
+                            <img loading="lazy" decoding="async" src={p.images.hero} alt={p.name} className="product-thumb-table" />
                           </td>
                           <td>
                             <div className="product-cell">

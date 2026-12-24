@@ -1,37 +1,68 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { lazy, Suspense, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomePage } from '../pages/Home/HomePage';
-import { ProductsPage } from '../pages/Products/ProductsPage';
-import { ProductDetailsPage } from '../pages/ProductDetails/ProductDetailsPage';
-import { ComparePage } from '../pages/Compare/ComparePage';
-import { ProjectorFinderPage } from '../pages/ProjectorFinder/ProjectorFinderPage';
-import { ExperiencePage } from '../pages/Experience/ExperiencePage';
-import { AboutPage } from '../pages/About/AboutPage';
-import { SupportPage } from '../pages/Support/SupportPage';
-import { ContactPage } from '../pages/Contact/ContactPage';
-import { FAQPage } from '../pages/FAQ/FAQPage';
-import { WarrantyPage } from '../pages/Warranty/WarrantyPage';
-import { ShippingPage } from '../pages/Shipping/ShippingPage';
-import { RefundPage } from '../pages/Refund/RefundPage';
-import { PrivacyPage } from '../pages/Privacy/PrivacyPage';
-import { TermsPage } from '../pages/Terms/TermsPage';
-import { LoginPage } from '../pages/Auth/LoginPage';
-import { RegisterPage } from '../pages/Auth/RegisterPage';
-import { ResetPasswordPage } from '../pages/Auth/ResetPasswordPage';
-import { AccountPage } from '../pages/Account/AccountPage';
-import { CheckoutPage } from '../pages/Checkout/CheckoutPage';
-import { OrdersPage } from '../pages/Orders/OrdersPage';
-import { AdminDashboardPage } from '../pages/Admin/AdminDashboardPage';
-import { HomeProjectorsPage } from '../pages/Marketing/HomeProjectorsPage';
-import { BusinessProjectorsPage } from '../pages/Marketing/BusinessProjectorsPage';
+const ProductsPage = lazy(() => import('../pages/Products/ProductsPage').then(m => ({ default: m.ProductsPage })));
+const ProductDetailsPage = lazy(() => import('../pages/ProductDetails/ProductDetailsPage').then(m => ({ default: m.ProductDetailsPage })));
+const ComparePage = lazy(() => import('../pages/Compare/ComparePage').then(m => ({ default: m.ComparePage })));
+const ProjectorFinderPage = lazy(() => import('../pages/ProjectorFinder/ProjectorFinderPage').then(m => ({ default: m.ProjectorFinderPage })));
+const ExperiencePage = lazy(() => import('../pages/Experience/ExperiencePage').then(m => ({ default: m.ExperiencePage })));
+const AboutPage = lazy(() => import('../pages/About/AboutPage').then(m => ({ default: m.AboutPage })));
+const SupportPage = lazy(() => import('../pages/Support/SupportPage').then(m => ({ default: m.SupportPage })));
+const ContactPage = lazy(() => import('../pages/Contact/ContactPage').then(m => ({ default: m.ContactPage })));
+const FAQPage = lazy(() => import('../pages/FAQ/FAQPage').then(m => ({ default: m.FAQPage })));
+const WarrantyPage = lazy(() => import('../pages/Warranty/WarrantyPage').then(m => ({ default: m.WarrantyPage })));
+const ShippingPage = lazy(() => import('../pages/Shipping/ShippingPage').then(m => ({ default: m.ShippingPage })));
+const RefundPage = lazy(() => import('../pages/Refund/RefundPage').then(m => ({ default: m.RefundPage })));
+const PrivacyPage = lazy(() => import('../pages/Privacy/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('../pages/Terms/TermsPage').then(m => ({ default: m.TermsPage })));
+const LoginPage = lazy(() => import('../pages/Auth/LoginPage').then(m => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('../pages/Auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
+const ResetPasswordPage = lazy(() => import('../pages/Auth/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+const AccountPage = lazy(() => import('../pages/Account/AccountPage').then(m => ({ default: m.AccountPage })));
+const CheckoutPage = lazy(() => import('../pages/Checkout/CheckoutPage').then(m => ({ default: m.CheckoutPage })));
+const OrdersPage = lazy(() => import('../pages/Orders/OrdersPage').then(m => ({ default: m.OrdersPage })));
+const AdminDashboardPage = lazy(() => import('../pages/Admin/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
+const HomeProjectorsPage = lazy(() => import('../pages/Marketing/HomeProjectorsPage').then(m => ({ default: m.HomeProjectorsPage })));
+const BusinessProjectorsPage = lazy(() => import('../pages/Marketing/BusinessProjectorsPage').then(m => ({ default: m.BusinessProjectorsPage })));
+
+const TITLES: Record<string, string> = {
+  '/': 'Hunting Projector by Nap Computers Electronicss',
+  '/products': 'Projectors | Hunting Projector',
+  '/compare': 'Compare Projectors | Hunting Projector',
+  '/projector-finder': 'Projector Finder | Hunting Projector',
+  '/experience': 'Experience | Hunting Projector',
+  '/about': 'About | Hunting Projector',
+  '/support': 'Support | Hunting Projector',
+  '/contact': 'Contact | Hunting Projector',
+  '/faq': 'FAQ | Hunting Projector',
+  '/login': 'Login | Hunting Projector',
+  '/register': 'Register | Hunting Projector',
+  '/reset-password': 'Reset Password | Hunting Projector',
+  '/account': 'My Account | Hunting Projector',
+  '/checkout': 'Checkout | Hunting Projector',
+  '/orders': 'My Orders | Hunting Projector',
+  '/admin': 'Admin | Hunting Projector',
+};
+
+function ScrollAndTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const t = TITLES[pathname];
+    if (t) document.title = t;
+  }, [pathname]);
+  return null;
+}
 
 interface AppRoutesProps {
   onOpenEnquiry: (productName?: string) => void;
 }
 
-export const AppRoutes: React.FC<AppRoutesProps> = ({ onOpenEnquiry }) => {
-  return (
-    <Routes>
+export const AppRoutes: React.FC<AppRoutesProps> = ({ onOpenEnquiry }) => (
+  <>
+    <ScrollAndTitle />
+    <Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}>Loading…</div>}>
+      <Routes>
       <Route path="/" element={<HomePage onOpenEnquiry={onOpenEnquiry} />} />
       <Route path="/products" element={<ProductsPage onOpenEnquiry={onOpenEnquiry} />} />
       <Route path="/products/:slug" element={<ProductDetailsPage onOpenEnquiry={onOpenEnquiry} />} />
@@ -65,6 +96,7 @@ export const AppRoutes: React.FC<AppRoutesProps> = ({ onOpenEnquiry }) => {
 
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  );
-};
+      </Routes>
+    </Suspense>
+  </>
+);

@@ -19,7 +19,7 @@ export async function getProducts(req: Request, res: Response, next: NextFunctio
       isFlagship: req.query.flagship === 'true' ? true : undefined,
       isNew: req.query.new === 'true' ? true : undefined,
       inStock: req.query.inStock === 'true' ? true : undefined,
-      includeInactive: req.query.includeInactive === 'true',
+      includeInactive: req.query.includeInactive === 'true' && req.user?.role === 'ADMIN',
       sortBy: req.query.sortBy as any,
       limit: req.query.limit ? Math.min(100, Math.max(1, Number(req.query.limit))) : undefined,
       offset: req.query.offset ? Math.max(0, Number(req.query.offset)) : undefined,

@@ -27,7 +27,7 @@ export interface CreateOrderDTO {
 export class OrderService {
   private generateOrderNumber(): string {
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const randomHex = Math.floor(1000 + Math.random() * 9000).toString();
+    const randomHex = Math.floor(100000 + Math.random() * 900000).toString();
     return `HPT-${dateStr}-${randomHex}`;
   }
 
@@ -52,6 +52,9 @@ export class OrderService {
     const verifiedItems = [];
 
     for (const item of itemsToProcess) {
+      if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
+        throw new Error('Quantity must be a whole number between 1 and 100.');
+      }
       const product = await prisma.product.findUnique({
         where: { id: item.productId },
         include: {
@@ -212,7 +215,7 @@ export class OrderService {
           totalAmount: calculation.total,
           orderStatus: 'PENDING',
           paymentStatus: 'PENDING',
-          paymentMethod: data.paymentMethod || 'DIRECT_BANK_OR_WHATSAPP',
+          paymentMethod: 'ONLINE_RAZORPAY', // server-set; client value ignored (no COD bypass)
           items: {
             create: calculation.items.map(item => ({
               productId: item.productId,
@@ -320,12 +323,19 @@ export class OrderService {
 
     // Cancellation policy: Only PENDING or CONFIRMED orders can be cancelled
     const cancellableStatuses = ['PENDING', 'CONFIRMED'];
+    if (order.paymentStatus === 'PAID') {
+      throw new Error(`Order #${order.orderNumber} is already paid. Please contact support for cancellation and refund.`);
+    }
     if (!cancellableStatuses.includes(order.orderStatus)) {
       throw new Error(`Order #${order.orderNumber} cannot be cancelled because it is already '${order.orderStatus}'.`);
     }
 
     // Restore inventory in transaction
     const cancelled = await prisma.$transaction(async (tx) => {
+      const fresh = await tx.order.findUnique({ where: { id: order.id } });
+      if (!fresh || fresh.orderStatus === 'CANCELLED' || fresh.paymentStatus === 'PAID') {
+        throw new Error('Order can no longer be cancelled.');
+      }
       for (const item of order.items) {
         await tx.product.update({
           where: { id: item.productId },
@@ -345,35 +355,6 @@ export class OrderService {
     });
 
     return cancelled;
-  }
-
-  async confirmTestPayment(userId: string, orderIdOrNumber: string) {
-    const order = await this.getOrderById(userId, orderIdOrNumber);
-
-    if (order.paymentStatus === 'PAID') {
-      return order;
-    }
-
-    const updated = await prisma.order.update({
-      where: { id: order.id },
-      data: {
-        paymentStatus: 'PAID',
-        orderStatus: order.orderStatus === 'PENDING' ? 'CONFIRMED' : order.orderStatus
-      },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                images: { where: { viewType: 'hero' }, take: 1 }
-              }
-            }
-          }
-        }
-      }
-    });
-
-    return updated;
   }
 
   /**

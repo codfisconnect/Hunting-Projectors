@@ -2,9 +2,10 @@ import { prisma } from '../config/database.js';
 import { ReviewItem } from '../types/review.js';
 
 export class ReviewService {
-  async getAllReviews(status?: 'all' | 'approved' | 'pending' | 'rejected') {
+  async getAllReviews(status: 'all' | 'approved' | 'pending' | 'rejected' = 'approved') {
     try {
       const dbReviews = await prisma.review.findMany({
+        where: status === 'all' ? {} : { isVerifiedDemo: status === 'approved' },
         include: { product: { select: { name: true, slug: true } } },
         orderBy: { createdAt: 'desc' }
       });
@@ -59,17 +60,22 @@ export class ReviewService {
     environment?: string;
     userId?: string;
   }) {
+    const rating = Number(data.rating ?? 5);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error('Rating must be a whole number from 1 to 5.');
+    if (!data.productId || !data.authorName?.trim() || !data.title?.trim() || !data.comment?.trim()) {
+      throw new Error('Product, name, title and comment are required.');
+    }
     return prisma.review.create({
       data: {
         productId: data.productId,
         authorName: data.authorName,
         location: data.location || 'India',
-        rating: data.rating || 5,
+        rating,
         title: data.title,
         comment: data.comment,
         environment: data.environment || 'Living Room',
         isVerifiedDemo: false, // Default to pending moderation
-        userId: data.userId || null
+        userId: null // never trust client-supplied userId
       }
     });
   }

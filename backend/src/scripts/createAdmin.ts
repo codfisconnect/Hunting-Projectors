@@ -8,13 +8,13 @@ const prisma = new PrismaClient();
 
 async function createAdmin() {
   const args = process.argv.slice(2);
-  const email = process.env.ADMIN_EMAIL || args[0] || 'huntingprojectors@gmail.com';
-  const password = process.env.ADMIN_PASSWORD || args[1] || 'HuntingAdmin@2026';
+  const email = process.env.ADMIN_EMAIL || args[0];
+  const password = process.env.ADMIN_PASSWORD || args[1];
   const fullName = process.env.ADMIN_NAME || args[2] || 'Hunting Store Administrator';
-  const phoneNumber = process.env.ADMIN_PHONE || '+918825624537';
+  const phoneNumber = process.env.ADMIN_PHONE || null;
 
   if (!email || !password) {
-    console.error('Error: Administrator email and password are required.');
+    console.error('Error: Set ADMIN_EMAIL and ADMIN_PASSWORD environment variables (or pass them as arguments). No default admin credentials exist.');
     process.exit(1);
   }
   // hello

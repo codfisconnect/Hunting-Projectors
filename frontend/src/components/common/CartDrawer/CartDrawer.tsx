@@ -90,7 +90,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onOpenEnquiry }) => {
               {cart.map(item => (
                 <div key={item.product.id} className="cart-item-card">
                   <div className="cart-item-img-wrapper">
-                    <img src={item.product.images.hero} alt={item.product.name} />
+                    <img loading="lazy" decoding="async" src={item.product.images.hero} alt={item.product.name} />
                   </div>
                   <div className="cart-item-info">
                     <div className="cart-item-top">
@@ -141,12 +141,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onOpenEnquiry }) => {
         {cart.length > 0 && (
           <div className="cart-drawer-footer">
             <div className="cart-subtotal-row">
-              <span className="subtotal-label">Subtotal (Demo Pricing)</span>
+              <span className="subtotal-label">Subtotal</span>
               <span className="subtotal-value">₹{subtotal.toLocaleString('en-IN')}</span>
             </div>
             
             <p className="cart-demo-notice">
-              Demo Checkout: Direct brand fulfillment from Hunting Projector by Nap Computers Electronicss, Chennai.
+              Direct brand fulfillment from Hunting Projector by Nap Computers Electronicss, Chennai.
             </p>
 
             <div className="cart-action-buttons">

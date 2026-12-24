@@ -77,15 +77,8 @@ export class EnquiryService {
         createdAt: enquiry.createdAt.toISOString(),
       };
     } catch (err: any) {
-      console.warn(`[EnquiryService] Database persist fallback to in-memory:`, err.message);
-      const stored: StoredEnquiry = {
-        id: `enq_${Date.now()}`,
-        referenceId,
-        ...input,
-        status: 'NEW',
-        createdAt: new Date().toISOString(),
-      };
-      return stored;
+      console.error('[EnquiryService] Failed to save enquiry:', err.message);
+      throw new Error('We could not save your enquiry. Please try again or contact us on WhatsApp.');
     }
   }
 }

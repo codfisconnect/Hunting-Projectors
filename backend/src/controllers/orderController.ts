@@ -80,22 +80,3 @@ export async function cancelOrder(req: Request, res: Response, next: NextFunctio
   }
 }
 
-export async function confirmTestPayment(req: Request, res: Response, next: NextFunction) {
-  try {
-    // Disabled in production and disallowed for non-administrative requests
-    if (process.env.NODE_ENV === 'production') {
-      return sendError(res, 'Test payment confirmation is disabled in production environments.', 403);
-    }
-    if (!req.user || req.user.role !== 'ADMIN') {
-      return sendError(res, 'Forbidden: Customer accounts cannot self-confirm payments.', 403);
-    }
-    const id = String(req.params.id);
-    const order = await orderService.confirmTestPayment(req.user.id, id);
-    return sendSuccess(res, order, 'Test payment confirmed successfully');
-  } catch (error: any) {
-    if (error.message?.includes('not found')) {
-      return sendError(res, error.message, 404);
-    }
-    next(error);
-  }
-}

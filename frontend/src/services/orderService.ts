@@ -36,10 +36,4 @@ export const orderService = {
     return res.data;
   },
 
-  async confirmTestPayment(id: string): Promise<Order> {
-    const res = await fetchJson<{ success: boolean; data: Order }>(`/orders/${encodeURIComponent(id)}/confirm-payment`, {
-      method: 'POST',
-    });
-    return res.data;
-  },
 };
