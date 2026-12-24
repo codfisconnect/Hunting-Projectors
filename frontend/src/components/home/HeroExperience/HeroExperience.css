@@ -33,42 +33,6 @@
   display: block;
 }
 
-.hero-gradient {
-  position: absolute;
-  inset: 0;
-  /* Subtle dark vignette on top-left wall to ensure white typography is crisp without blocking scene */
-  background: radial-gradient(circle at 15% 20%, rgba(10, 12, 16, 0.45) 0%, rgba(10, 12, 16, 0) 65%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Volumetric Lighting & Background Ambient */
-.hero-light-cone {
-  position: absolute;
-  top: -15%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 900px;
-  height: 900px;
-  background: radial-gradient(circle, rgba(157, 220, 255, 0.05) 0%, rgba(10, 12, 16, 0) 70%);
-  pointer-events: none;
-  filter: blur(40px);
-  z-index: 2;
-}
-
-.hero-ambient-glow {
-  position: absolute;
-  top: 25%;
-  left: 15%;
-  width: 400px;
-  height: 300px;
-  background: radial-gradient(ellipse at center, rgba(157, 220, 255, 0.04) 0%, transparent 70%);
-  filter: blur(60px);
-  pointer-events: none;
-  transition: transform 0.2s ease-out;
-  z-index: 2;
-}
-
 /* Hero container covers full section */
 .hero-container {
   position: relative;
@@ -114,7 +78,6 @@
   padding: 5px 12px;
   border-radius: 9999px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(10px);
 }
 
 .hero-badge-icon {
@@ -179,7 +142,6 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  backdrop-filter: blur(10px);
   background: rgba(16, 19, 25, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
@@ -245,6 +207,7 @@
 @media (max-width: 768px), (max-width: 1024px) and (orientation: portrait) {
   .hero-experience-section {
     min-height: min(78vh, 620px);
+    min-height: min(78svh, 620px);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -254,6 +217,7 @@
      stretches the section past one screen and zooms the cover image. */
   .hero-container {
     min-height: min(78vh, 620px);
+    min-height: min(78svh, 620px);
     height: auto;
   }
   .hero-background-img {
@@ -261,12 +225,6 @@
     object-position: center 65%;
     width: 100%;
     height: 100%;
-  }
-  /* Decorative glows off on mobile/portrait: the blurred blue radial
-     rendered as a huge oval dominating the photo */
-  .hero-light-cone,
-  .hero-ambient-glow {
-    display: none;
   }
   .hero-card-panel {
     position: relative;
@@ -276,8 +234,6 @@
     max-width: 100%;
     padding: 20px 16px 12px;
     background: linear-gradient(180deg, rgba(8, 9, 11, 0.92) 0%, rgba(8, 9, 11, 0.72) 70%, rgba(8, 9, 11, 0.25) 100%);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
     border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   }
   .hero-main-title {
@@ -318,9 +274,11 @@
 @media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
   .hero-experience-section {
     min-height: min(72vh, 860px);
+    min-height: min(72svh, 860px);
   }
   .hero-container {
     min-height: min(72vh, 860px);
+    min-height: min(72svh, 860px);
   }
   .hero-card-panel {
     padding: 28px 32px 16px;
@@ -340,9 +298,11 @@
 @media (max-width: 480px) {
   .hero-experience-section {
     min-height: min(74vh, 560px);
+    min-height: min(74svh, 560px);
   }
   .hero-container {
     min-height: min(74vh, 560px);
+    min-height: min(74svh, 560px);
   }
   .hero-background-img {
     object-position: center 65%;
