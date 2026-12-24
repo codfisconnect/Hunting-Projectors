@@ -85,9 +85,10 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ onOpenEnquiry })
       {/* Full-bleed responsive background image */}
       <div className="hero-background">
         <picture>
-          {/* Mobile-specific portrait hero: exact supplied cinematic projector home theater setup */}
-          <source media="(max-width: 768px)" srcSet="/images/mobile-hero-projector.webp" type="image/webp" />
-          <source media="(max-width: 768px)" srcSet="/images/mobile-hero-projector.png" type="image/png" />
+          {/* Portrait hero for phones AND portrait tablets (<=1024px): the landscape
+              desktop photo cover-zooms into the blue beam in a tall viewport */}
+          <source media="(max-width: 1024px) and (orientation: portrait)" srcSet="/images/mobile-hero-projector.webp" type="image/webp" />
+          <source media="(max-width: 1024px) and (orientation: portrait)" srcSet="/images/mobile-hero-projector.png" type="image/png" />
           {/* Desktop high-res cinematic hero (the .webp file is JPEG data, so use the .jpg) */}
           <source srcSet="/assets/hero/hunting-luxury-home-cinema-hero-2400.jpg" type="image/jpeg" />
           <img
