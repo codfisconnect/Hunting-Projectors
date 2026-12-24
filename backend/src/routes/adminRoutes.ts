@@ -241,7 +241,7 @@ router.get('/reviews', async (req, res, next) => {
   try {
     const { reviewService } = await import('../services/reviewService.js');
     const { sendSuccess } = await import('../utils/response.js');
-    const reviews = await reviewService.getAllReviews();
+    const reviews = await reviewService.getAllReviews('all');
     return sendSuccess(res, reviews, 'Reviews retrieved successfully');
   } catch (err) { next(err); }
 });
