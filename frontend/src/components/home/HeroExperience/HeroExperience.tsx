@@ -88,8 +88,8 @@ export const HeroExperience: React.FC<HeroExperienceProps> = ({ onOpenEnquiry })
           {/* Mobile-specific portrait hero: exact supplied cinematic projector home theater setup */}
           <source media="(max-width: 768px)" srcSet="/images/mobile-hero-projector.webp" type="image/webp" />
           <source media="(max-width: 768px)" srcSet="/images/mobile-hero-projector.png" type="image/png" />
-          {/* Desktop high-res cinematic hero */}
-          <source srcSet="/assets/hero/hunting-luxury-home-cinema-hero-2400.webp" type="image/webp" />
+          {/* Desktop high-res cinematic hero (the .webp file is JPEG data, so use the .jpg) */}
+          <source srcSet="/assets/hero/hunting-luxury-home-cinema-hero-2400.jpg" type="image/jpeg" />
           <img
             src="/assets/hero/hunting-luxury-home-cinema-hero-2400.jpg"
             alt="Hunting Projectors cinematic 4K home theater setup"
